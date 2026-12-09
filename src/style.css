@@ -1,0 +1,12 @@
+/* 全局基础样式：锁死溢出、统一字体，其余样式都在 App.vue 内 */
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;          /* 页面级不滚动，滚动只发生在侧栏和消息区 */
+  font-family: system-ui, 'Segoe UI', 'Microsoft YaHei', Roboto, sans-serif;
+  font-size: 14px;
+  color: #333;
+  background: #f4f6f8;
+}

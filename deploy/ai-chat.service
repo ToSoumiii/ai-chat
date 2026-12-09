@@ -1,0 +1,22 @@
+[Unit]
+Description=AI Chat Backend (Flask + Gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/ai-chat/backend
+Environment="PATH=/opt/ai-chat/venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+ExecStart=/opt/ai-chat/venv/bin/gunicorn -c /opt/ai-chat/gunicorn.conf.py app:app
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+# 上传文件与 SQLite 写入需要写权限，路径限定在应用目录内
+ReadWritePaths=/opt/ai-chat/backend
+
+[Install]
+WantedBy=multi-user.target
