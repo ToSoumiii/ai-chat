@@ -1,10 +1,10 @@
 """
 音频语音识别（ASR）：把上传的音频转成可检索的文字。
 
-选型：faster-whisper（base，int8 量化）
+选型：faster-whisper（small，int8 量化）
   - 纯 CPU 可跑，无需 GPU（适配云主机）
-  - 模型约 145MB，本地预下载后随部署包携带，云主机无需联网取模型
-  - 中文识别满足知识库场景；base 在速度与准确率间平衡较好
+  - 模型约 464MB，本地预下载后随部署包携带，云主机无需联网取模型
+  - 中文识别用 small 更稳（base 易复读、繁体输出、专有名词错乱）
   - 解码基于 PyAV，不依赖系统 ffmpeg
 
 设计：
@@ -24,13 +24,25 @@ SUPPORTED_AUDIO_EXT = ('.mp3', '.wav', '.m4a', '.flac', '.ogg')
 _MODEL = None
 _MODEL_ERR = None
 _MODEL_SIZE = 'small'
+_AV_ERR = None
 
 
 def _patch_av_open():
     """兼容新版 PyAV：faster-whisper 1.2 传给 av.open 的
     metadata_errors 参数在部分 av 版本已移除，这里做一层包装——
-    遇到 TypeError 时自动去掉该参数重试，无需固定 av 版本。"""
-    import av
+    遇到 TypeError 时自动去掉该参数重试，无需固定 av 版本。
+
+    PyAV 是可选依赖：缺失时不应影响整个应用启动，
+    只让语音转写功能降级并在调用时给出提示。"""
+    global _AV_ERR
+    try:
+        import av
+    except ImportError:
+        _AV_ERR = '未安装 PyAV，音频转写不可用（pip install av）'
+        return
+    except Exception as e:                      # 二进制加载失败等
+        _AV_ERR = f'PyAV 加载失败，音频转写不可用：{str(e)[:100]}'
+        return
     orig = av.open
 
     def compat_open(*args, **kwargs):
@@ -48,6 +60,8 @@ _patch_av_open()
 
 def audio_duration(raw: bytes) -> float:
     """用 PyAV 探测音频时长（秒）。无法解析时抛 RuntimeError。"""
+    if _AV_ERR:
+        raise RuntimeError(_AV_ERR)
     import av
     try:
         container = av.open(io.BytesIO(raw))
@@ -73,8 +87,10 @@ def audio_duration(raw: bytes) -> float:
 
 
 def _get_model():
-    """惰性创建 WhisperModel 单例。模型目录优先用随包携带的 models/whisper-base。"""
+    """惰性创建 WhisperModel 单例。模型目录优先用随包携带的 models/whisper-small。"""
     global _MODEL, _MODEL_ERR
+    if _AV_ERR:
+        return None, _AV_ERR
     if _MODEL is not None:
         return _MODEL, None
     if _MODEL_ERR is not None:
