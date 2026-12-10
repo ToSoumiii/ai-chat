@@ -11,6 +11,10 @@
                                            └── Coze stream_run（Token 仅存于后端 .env）
 ```
 
+<p align="center">
+  <img src="docs/screenshots/architecture.png" alt="系统架构图" width="100%">
+</p>
+
 ---
 
 ## 界面预览
@@ -44,10 +48,18 @@
 | 图片 | `.png` `.jpg` `.jpeg` `.bmp` `.webp` `.tif` `.tiff` | 单文件 ≤ 10MB |
 | 音频 | `.mp3` `.wav` `.m4a` `.flac` `.ogg` | 单文件 ≤ 10MB，时长 ≤ 180 秒 |
 
+<p align="center">
+  <img src="docs/screenshots/multimodal-flow.png" alt="多模态输入处理流程" width="100%">
+</p>
+
 **知识库问答**
 - 上传文档入库，自动切片、去噪、建立索引
 - 提问时按 TF-IDF 相关度召回 Top-4 片段，拼接进提示词后再交给大模型
 - 文档名参与检索权重，支持中文二字组切分与长度归一化
+
+<p align="center">
+  <img src="docs/screenshots/rag-flow.png" alt="知识库问答流程（RAG）" width="100%">
+</p>
 
 **账号与安全**
 - 注册 / 登录 / 退出，密码 PBKDF2 哈希存储
