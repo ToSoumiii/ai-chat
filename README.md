@@ -13,6 +13,19 @@
 
 ---
 
+## 界面预览
+
+<table>
+<tr>
+<td width="68%"><img src="docs/screenshots/home-desktop.jpg" alt="桌面端对话界面" width="100%"><br><sub>桌面端 · 对话 / 知识库 / 管理后台</sub></td>
+<td width="32%" valign="top"><img src="docs/screenshots/home-mobile.jpg" alt="手机端对话界面" width="205"><br><sub>手机端 · 响应式布局</sub></td>
+</tr>
+</table>
+
+> 截图中的域名、账号与知识库内容均已做脱敏处理，仅用于展示界面布局。
+
+---
+
 ## 功能特性
 
 **对话**
